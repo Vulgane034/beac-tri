@@ -687,7 +687,7 @@ html,body{height:100%;font-family:'Segoe UI',system-ui,Arial,sans-serif;font-siz
 const CONFIG = {
   // En prod (front servi par Nginx) : '/api' relatif → Nginx proxifie vers le backend.
   // En dev (front sur :5500 ou :5173) : appel direct au backend local sur :4000.
-  API_BASE:      ['5500','5173','3000'].includes(location.port) ? 'http://localhost:4000/api' : (location.origin + '/api'),
+  API_BASE:      "http://localhost:4000/api",
   POLL_INTERVAL: 30000,
   OBJ:           35,
   // ⚙️ CENTRE — identité de l'agence/centre de déploiement.
