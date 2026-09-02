@@ -1,0 +1,12 @@
+{
+  "name": "sortex-salle-tri",
+  "private": true,
+  "version": "2.0.0",
+  "description": "SORTEX — BEAC · Gestion Salle de Tri. Le backend sert aussi le frontend (sortex_v2.html) : un seul processus sur le port 4000.",
+  "scripts": {
+    "dev": "cd backend && npm run dev",
+    "start": "cd backend && npm start",
+    "test": "cd backend && npm test",
+    "setup": "cd backend && npm install && npm run dev:setup"
+  }
+}

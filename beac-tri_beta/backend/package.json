@@ -1,0 +1,53 @@
+{
+  "name": "salle-tri-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "test": "node scripts/run-tests.js",
+    "test:raw": "node --test",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "seed": "node prisma/seed.js",
+    "db:push": "prisma db push",
+    "db:deploy": "prisma migrate deploy",
+    "db:migrate:new": "prisma migrate dev",
+    "db:seed": "node prisma/seed.js",
+    "db:reset": "node scripts/reset-db.js",
+    "audit:seal": "node scripts/seal-audit.js",
+    "backup": "node scripts/backup.js",
+    "restore": "node scripts/restore.js",
+    "dev:db:generate": "prisma generate --schema prisma/schema.dev.prisma",
+    "dev:db:push": "prisma db push --schema prisma/schema.dev.prisma",
+    "dev:setup": "prisma generate --schema prisma/schema.dev.prisma && prisma db push --schema prisma/schema.dev.prisma && node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.5.0",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "express-async-errors": "^3.1.1",
+    "express-rate-limit": "^8.5.2",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "node-fetch": "^3.3.2",
+    "pdfkit": "^0.17.1",
+    "xlsx": "^0.18.5",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.5.0"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "allowScripts": {
+    "@prisma/engines@6.19.3": true,
+    "prisma@6.19.3": true
+  }
+}

@@ -1,0 +1,280 @@
+// ─────────────────────────────────────────────────────────────────────────────
+// SCHÉMA DEV (SQLite) — développement local uniquement.
+// La production utilise prisma/schema.prisma (MySQL).
+// Différences : provider sqlite, enums → String, pas de noms de clés (map:),
+// pas de @db.Text (non supportés par SQLite).
+//
+// Usage :
+//   npm run dev:db:push      (prisma db push  --schema prisma/schema.dev.prisma)
+//   npm run dev:db:generate  (prisma generate --schema prisma/schema.dev.prisma)
+//   DATABASE_URL="file:./dev.db"
+// ─────────────────────────────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model auditlog {
+  id        Int      @id @default(autoincrement())
+  userId    Int?
+  username  String   @default("")
+  role      String   @default("")
+  action    String
+  entity    String   @default("")
+  detail    String   @default("")
+  ip        String   @default("")
+  method    String   @default("")
+  path      String   @default("")
+  status    Int      @default(200)
+  createdAt DateTime @default(now())
+  prevHash  String   @default("")
+  hash      String   @default("")
+
+  @@index([username])
+  @@index([createdAt])
+  @@index([action])
+}
+
+model absence {
+  id        Int      @id @default(autoincrement())
+  agentId   Int
+  motif     String
+  debutAt   DateTime
+  finAt     DateTime
+  minutes   Int      @default(0)
+  jours     Int      @default(0)
+  comment   String   @default("")
+  createdBy Int
+  createdAt DateTime @default(now())
+  agent     agent    @relation(fields: [agentId], references: [id])
+
+  @@index([agentId])
+  @@index([debutAt])
+}
+
+model agent {
+  id              Int               @id @default(autoincrement())
+  matricule       String            @unique
+  fullName        String
+  grade           String
+  function        String
+  cell            String
+  centre          String            @default("")
+  isActive        Boolean           @default(true)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime @updatedAt
+  absence         absence[]
+  dailyentry      dailyentry[]
+  differenceagent differenceagent[]
+}
+
+model calculationsetting {
+  id          Int      @id @default(autoincrement())
+  key         String   @unique
+  value       String
+  description String   @default("")
+  updatedAt   DateTime @updatedAt
+  updatedBy   Int?
+}
+
+model dailyentry {
+  id                     Int      @id @default(autoincrement())
+  workDayId              Int
+  agentId                Int
+  recognized             Int      @default(0)
+  sortedState            Int      @default(0)
+  qualityManual          Int      @default(0)
+  qualityMachine         Int      @default(0)
+  controlManual          Int      @default(0)
+  controlMachine         Int      @default(0)
+  otherActivitiesHours   Float    @default(0)
+  machineActivitiesHours Float    @default(0)
+  annualLeaveHours       Float    @default(0)
+  legalLeaveHours        Float    @default(0)
+  sickLeaveHours         Float    @default(0)
+  permissionsDelayHours  Float    @default(0)
+  legalHours             Float    @default(8)
+  notes                  String   @default("")
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  agent                  agent    @relation(fields: [agentId], references: [id])
+  workday                workday  @relation(fields: [workDayId], references: [id], onDelete: Cascade)
+
+  @@unique([workDayId, agentId])
+  @@index([agentId])
+}
+
+model differenceagent {
+  id         Int      @id @default(autoincrement())
+  workDayId  Int
+  agentId    Int
+  minus10000 Int      @default(0)
+  minus5000  Int      @default(0)
+  minus2000  Int      @default(0)
+  minus1000  Int      @default(0)
+  minus500   Int      @default(0)
+  plus10000  Int      @default(0)
+  plus5000   Int      @default(0)
+  plus2000   Int      @default(0)
+  plus1000   Int      @default(0)
+  plus500    Int      @default(0)
+  notes      String   @default("")
+  updatedAt  DateTime @updatedAt
+  agent      agent    @relation(fields: [agentId], references: [id])
+  workday    workday  @relation(fields: [workDayId], references: [id], onDelete: Cascade)
+
+  @@unique([workDayId, agentId])
+  @@index([agentId])
+}
+
+model differenceestablishment {
+  id              Int           @id @default(autoincrement())
+  workDayId       Int
+  establishmentId Int
+  nbDifferences   Int           @default(0)
+  nbBillets       Int           @default(0)
+  minus10000      Int           @default(0)
+  minus5000       Int           @default(0)
+  minus2000       Int           @default(0)
+  minus1000       Int           @default(0)
+  minus500        Int           @default(0)
+  faux10000       Int           @default(0)
+  faux5000        Int           @default(0)
+  faux2000        Int           @default(0)
+  faux1000        Int           @default(0)
+  faux500         Int           @default(0)
+  nonEch10000     Int           @default(0)
+  nonEch5000      Int           @default(0)
+  nonEch2000      Int           @default(0)
+  nonEch1000      Int           @default(0)
+  nonEch500       Int           @default(0)
+  plus10000       Int           @default(0)
+  plus5000        Int           @default(0)
+  plus2000        Int           @default(0)
+  plus1000        Int           @default(0)
+  plus500         Int           @default(0)
+  valeurFaciale   Int           @default(0)
+  solde           Int           @default(0)
+  notes           String        @default("")
+  updatedAt       DateTime      @updatedAt
+  establishment   establishment @relation(fields: [establishmentId], references: [id])
+  workday         workday       @relation(fields: [workDayId], references: [id], onDelete: Cascade)
+
+  @@unique([workDayId, establishmentId])
+  @@index([establishmentId])
+}
+
+model establishment {
+  id                      Int                       @id @default(autoincrement())
+  name                    String                    @unique
+  isActive                Boolean                   @default(true)
+  createdAt               DateTime                  @default(now())
+  differenceestablishment differenceestablishment[]
+}
+
+model machine {
+  id                Int            @id @default(autoincrement())
+  code              String         @unique
+  immatriculation   String         @default("")
+  type              String
+  coupurePrincipale String         @default("")
+  vitesseParSeconde Float          @default(0)
+  capaciteMax       Int            @default(0)
+  objective         Int            @default(0)
+  isActive          Boolean        @default(true)
+  createdAt         DateTime       @default(now())
+  machineusage      machineusage[]
+}
+
+model machineusage {
+  id         Int      @id @default(autoincrement())
+  workDayId  Int
+  machineId  Int
+  bills10000 Int      @default(0)
+  bills5000  Int      @default(0)
+  bills2000  Int      @default(0)
+  bills1000  Int      @default(0)
+  bills500   Int      @default(0)
+  usageHours Float    @default(0)
+  downHours  Float    @default(0)
+  rejects    Int      @default(0)
+  pannes     Int      @default(0)
+  notes      String   @default("")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  machine    machine  @relation(fields: [machineId], references: [id])
+  workday    workday  @relation(fields: [workDayId], references: [id], onDelete: Cascade)
+
+  @@unique([workDayId, machineId])
+  @@index([machineId])
+}
+
+model scanupload {
+  id            Int       @id @default(autoincrement())
+  filename      String
+  originalName  String
+  mimeType      String
+  targetType    String
+  workDayId     Int?
+  status        String    @default("PENDING")
+  extractedJson String?
+  errorMsg      String?
+  createdBy     Int
+  createdAt     DateTime  @default(now())
+  workday       workday?  @relation(fields: [workDayId], references: [id])
+
+  @@index([workDayId])
+}
+
+model user {
+  id           Int      @id @default(autoincrement())
+  username     String   @unique
+  fullName     String
+  passwordHash String
+  role         String   @default("DATA_ENTRY")
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model workday {
+  id                      Int                       @id @default(autoincrement())
+  workDate                DateTime
+  status                  String                    @default("OPEN")
+  workMonthId             Int
+  validatedAt             DateTime?
+  validatedBy             Int?
+  createdAt               DateTime                  @default(now())
+  updatedAt               DateTime @updatedAt
+  dailyentry              dailyentry[]
+  differenceagent         differenceagent[]
+  differenceestablishment differenceestablishment[]
+  machineusage            machineusage[]
+  scanupload              scanupload[]
+  workmonth               workmonth                 @relation(fields: [workMonthId], references: [id])
+
+  @@unique([workMonthId, workDate])
+  @@index([workMonthId])
+  @@index([workDate])
+}
+
+model workmonth {
+  id        Int       @id @default(autoincrement())
+  label     String
+  year      Int
+  month     Int
+  createdAt DateTime  @default(now())
+  workday   workday[]
+
+  @@unique([year, month])
+}
+
+// NOTE (dev SQLite) : statuts stockés en String (enums MySQL non supportés par SQLite).
+//   workday_status    : OPEN | IN_PROGRESS | VALIDATED | CLOSED
+//   user_role         : ADMIN | SUPERVISOR | DATA_ENTRY | VIEWER
+//   scanupload_status : PENDING | PROCESSING | PROCESSED | ERROR
